@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { ExternalLink, FileText, Mail, X, Cpu, Accessibility, Video, Sparkles, Play } from 'lucide-react';
+import { FileText, Mail, X, Accessibility, ChevronDown } from 'lucide-react';
 import { cvData } from './data/cv';
 import heroImage from './assets/hero.png';
 import MeshBackground from './components/MeshBackground';
@@ -609,6 +609,13 @@ function App() {
   const [showWeatherHint, setShowWeatherHint] = useState(false);
 
   const [mobileActiveIndex, setMobileActiveIndex] = useState(null);
+  const [showOtherProjects, setShowOtherProjects] = useState(false);
+
+  const otherProjectCount = 4;
+  const primaryProjectCount = Math.max(0, projects.length - otherProjectCount);
+  const primaryProjects = projects.slice(0, primaryProjectCount);
+  const otherProjects = projects.slice(primaryProjectCount);
+  const visibleProjectCount = showOtherProjects ? projects.length : primaryProjectCount;
 
   const corners = useMemo(() => [
     { bottom: '28px', left: '28px' }, // Left Bottom
@@ -638,7 +645,7 @@ function App() {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setActiveIndex((prev) => {
-          const next = prev === null ? 0 : Math.min(prev + 1, projects.length - 1);
+          const next = prev === null ? 0 : Math.min(prev + 1, visibleProjectCount - 1);
           if (projectRefs.current[next]) {
             projectRefs.current[next].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           }
@@ -657,7 +664,7 @@ function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [projects.length, isAboutOpen, mobileActiveIndex, isAccessibilityOpen]);
+  }, [visibleProjectCount, isAboutOpen, mobileActiveIndex, isAccessibilityOpen]);
 
   useEffect(() => {
     if (mobileActiveIndex !== null) {
@@ -788,10 +795,10 @@ function App() {
         aria-label="Selected projects"
       >
         <div className="project-list">
-          {projects.map((project, index) => (
+          {primaryProjects.map((project, index) => (
             <motion.button
               ref={(el) => (projectRefs.current[index] = el)}
-              key={index}
+              key={project.title}
               className={`project-row ${activeIndex === index ? 'active-row' : ''}`}
               onClick={() => {
                 if (window.innerWidth <= 980) {
@@ -842,6 +849,161 @@ function App() {
               </div>
             </motion.button>
           ))}
+
+          {otherProjects.length > 0 && (
+            <>
+              <motion.button
+                type="button"
+                className="project-row"
+                aria-expanded={showOtherProjects}
+                onClick={() => {
+                  setShowOtherProjects((prev) => {
+                    const next = !prev;
+                    if (!next && activeIndex !== null && activeIndex >= primaryProjectCount) {
+                      setActiveIndex(null);
+                    }
+                    return next;
+                  });
+                }}
+                onMouseEnter={() => {
+                  if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+                  setActiveIndex(null);
+                }}
+                whileHover={reducedMotion ? undefined : {
+                  backgroundColor: isPcbMode ? 'rgba(0, 255, 170, 0.12)' : 'rgba(255, 255, 255, 0.72)',
+                  scale: 1.01
+                }}
+                transition={{ type: "tween", duration: 0.12, ease: "easeOut" }}
+                style={{
+                  borderRadius: '12px',
+                  padding: '8px 16px',
+                  marginLeft: '-16px',
+                  border: 'none',
+                  position: 'relative',
+                  cursor: 'pointer',
+                  width: '100%',
+                  maxWidth: '400px',
+                  backgroundColor: showOtherProjects
+                    ? (isPcbMode ? 'rgba(0, 255, 170, 0.08)' : 'rgba(255, 255, 255, 0.5)')
+                    : 'rgba(255, 255, 255, 0)'
+                }}
+              >
+                <div className="project-grid">
+                  <div className="project-name-col">
+                    <span
+                      className="project-name"
+                      style={{
+                        color: isPcbMode ? '#00ffaa' : 'var(--muted)',
+                        fontWeight: 500
+                      }}
+                    >
+                      Archive
+                    </span>
+                  </div>
+                  <span
+                    className="project-year"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      opacity: 0.75,
+                      color: isPcbMode ? '#00ffaa' : undefined
+                    }}
+                  >
+                    <span>{otherProjects.length}</span>
+                    <ChevronDown
+                      size={15}
+                      style={{
+                        transform: showOtherProjects ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 200ms ease'
+                      }}
+                    />
+                  </span>
+                </div>
+              </motion.button>
+
+              <AnimatePresence initial={false}>
+                {showOtherProjects && (
+                  <motion.div
+                    key="other-projects"
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                    animate={reducedMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.25, ease: 'easeInOut' }}
+                    style={{
+                      overflow: 'hidden',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '24px',
+                      marginLeft: '-24px',
+                      paddingLeft: '24px',
+                      paddingRight: '16px',
+                      paddingTop: '4px',
+                      paddingBottom: '16px'
+                    }}
+                  >
+                    {otherProjects.map((project, offset) => {
+                      const index = primaryProjectCount + offset;
+                      return (
+                        <motion.button
+                          ref={(el) => (projectRefs.current[index] = el)}
+                          key={project.title}
+                          className={`project-row ${activeIndex === index ? 'active-row' : ''}`}
+                          onClick={() => {
+                            if (window.innerWidth <= 980) {
+                              setMobileActiveIndex(index);
+                            }
+                          }}
+                          onMouseEnter={() => {
+                            if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+                            setActiveIndex(index);
+                          }}
+                          onFocus={() => {
+                            if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+                            setActiveIndex(index);
+                          }}
+                          onMouseLeave={() => {
+                            hoverTimeoutRef.current = setTimeout(() => {
+                              setActiveIndex(null);
+                            }, 150);
+                          }}
+                          onBlur={() => {
+                            hoverTimeoutRef.current = setTimeout(() => {
+                              setActiveIndex(null);
+                            }, 150);
+                          }}
+                          animate={{
+                            backgroundColor: activeIndex === index ? (isPcbMode ? 'rgba(0, 255, 170, 0.15)' : 'rgba(255, 255, 255, 1)') : 'rgba(255, 255, 255, 0)',
+                            boxShadow: activeIndex === index ? '0 8px 20px -4px rgba(0, 0, 0, 0.08)' : '0 0px 0px 0px rgba(0, 0, 0, 0)',
+                            scale: activeIndex === index ? 1.02 : 1,
+                            zIndex: activeIndex === index ? 10 : 1
+                          }}
+                          transition={{ type: "tween", duration: 0.1, ease: "easeOut" }}
+                          style={{
+                            borderRadius: '12px',
+                            padding: '8px 16px',
+                            marginLeft: '-16px',
+                            border: 'none',
+                            position: 'relative',
+                            cursor: 'default',
+                            width: '100%',
+                            maxWidth: '400px'
+                          }}
+                        >
+                          <div className="project-grid">
+                            <div className="project-name-col">
+                              <span className="project-name" style={{ color: isPcbMode ? '#e0ffe0' : undefined }}>{project.title}</span>
+                            </div>
+                            <span className="project-year" style={{ color: isPcbMode ? '#00ffaa' : undefined }}>{project.year}</span>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </>
+          )}
         </div>
       </section>
 
@@ -910,8 +1072,16 @@ function App() {
               Email
             </a>
             <a href={`https://${cvData.personal.linkedin}`} target="_blank" rel="noreferrer" style={{ color: isPcbMode ? '#00ffaa' : undefined }}>
-              <ExternalLink size={14} />
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+              </svg>
               LinkedIn
+            </a>
+            <a href={`https://${cvData.personal.github}`} target="_blank" rel="noreferrer" style={{ color: isPcbMode ? '#00ffaa' : undefined }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+              </svg>
+              GitHub
             </a>
           </nav>
 
@@ -999,7 +1169,7 @@ function App() {
             {isWeatherActive ? (
               `📍 Oulu, FI • ${weatherData ? `${weatherData.temp}°C ${getWeatherEmoji(weatherData.code)}` : 'Loading...'} • ${new Date().toLocaleTimeString('en-US', { timeZone: 'Europe/Helsinki', hour: '2-digit', minute: '2-digit', hour12: false })}`
             ) : (
-              "Oct '26"
+              "Dec '26"
             )}
           </p>
 

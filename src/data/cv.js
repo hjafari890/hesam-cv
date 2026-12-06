@@ -5,6 +5,7 @@ export const cvData = {
     email: "Hjafari25@student.oulu.fi",
     phone: "+358 (44) 9521-323",
     linkedin: "LinkedIn.com/in/hesam-jafari",
+    github: "github.com/hjafari890",
     summary: "Biomedical Engineering master's student specializing in IoT, with a strong focus on wearable sensing, edge intelligence, and medical time-series analysis. My projects include JEPA-inspired and TinyML-based edge classification, wearable activity and sleep monitoring, and distributed pipelines for physiological and sensor data. I am particularly interested in building adaptive health-monitoring systems that connect large-scale representation learning with efficient and reliable deployment at the edge."
   },
   education: [
@@ -48,6 +49,19 @@ export const cvData = {
     }
   ],
   projects: [
+    {
+      title: "Ambient BLE Backscatter System",
+      year: "2026",
+      organization: "MASTER'S THESIS • RF & SDR",
+      description: "Building a passive 2.4 GHz RF backscatter prototype for homecare and hospital monitoring without active RF transmission. Developing a USRP-2900 SDR decoder (GNU Radio) with RL-based adaptive modulation over ambient BLE, alongside TI CC2652 hardware/firmware (15 modulations × 9 FEC codes) benchmarked via EnergyTrace.",
+      images: [
+        "/images/backscatter/1.webp?v=3",
+        "/images/backscatter/2.webp?v=3",
+        "/images/backscatter/3.webp?v=3",
+        "/images/backscatter/4.webp?v=3"
+      ],
+      technologies: ["RF Backscatter", "TI CC2652", "USRP-2900 SDR", "GNU Radio", "RL Adaptive Mod"]
+    },
     {
       title: "Edge AI Defect Classifier",
       year: "2026",
@@ -176,7 +190,7 @@ export const cvData = {
   skills: {
     AI: ["Python", "PyTorch", "TinyML", "ML", "time-series analysis", "self-supervised learning", "signal processing", "MATLAB"],
     Edge: ["TI-RTOS", "Zephyr OS", "Renode", "CC2652R1", "Embedded C", "BLE Telemetry", "Docker", "MQTT", "SBCs", "Linux/bash", "distributed systems", "cloud-edge continuum", "Raspberry Pi", "ESP32"],
-    Hardware: ["PCB", "AFE (ADS1292R/AD8232)", "industrial sensors", "oscilloscope", "spectrum analyzer", "COMSOL", "EasyEDA", "Biosignal acquisition"],
+    Hardware: ["PCB", "KiCad", "RF & Antennas", "SDR (USRP)", "AFE (ADS1292R/AD8232)", "industrial sensors", "oscilloscope", "spectrum analyzer", "COMSOL", "EasyEDA", "Biosignal acquisition"],
     Electronics: ["AFE (ADS1292R/AD8232)", "Industrial Sensors", "MCUs", "Op-Amps", "PCB Assembly"],
     Equipment: ["Oscilloscope", "Function Generator", "Digital Multimeter", "Spectrum Analyzer", "LCR meter"],
     Software: ["Gen AI", "Vibe Coding", "Claude Code", "LaTeX", "Google Suite", "Adobe Premiere", "Photoshop", "Resolve"],
